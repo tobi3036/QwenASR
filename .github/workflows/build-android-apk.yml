@@ -14,7 +14,7 @@ jobs:
 
       - name: Extract uploaded project ZIP
         run: |
-          ZIP_FILE="$GITHUB_WORKSPACE/QwenASR-v2.zip"
+          ZIP_FILE="$GITHUB_WORKSPACE/QwenASR-v3.zip"
           if [ ! -f "$ZIP_FILE" ]; then
             echo "Could not find $ZIP_FILE in the repository root."
             ls -la "$GITHUB_WORKSPACE"
@@ -62,9 +62,18 @@ jobs:
                   versionName = flutter.versionName
               }
 
+              signingConfigs {
+                  create("fixed") {
+                      storeFile = file("qwen-fixed.jks")
+                      storePassword = "qwenasr123"
+                      keyAlias = "qwen"
+                      keyPassword = "qwenasr123"
+                  }
+              }
+
               buildTypes {
                   release {
-                      signingConfig = signingConfigs.getByName("debug")
+                      signingConfig = signingConfigs.getByName("fixed")
                   }
               }
           }
@@ -188,7 +197,7 @@ jobs:
 
       - name: Build release APK
         working-directory: ${{ github.workspace }}/source/QwenASR-main/flutter/qwen_asr/example
-        run: flutter build apk --release --target-platform android-arm64 --verbose
+        run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --verbose
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
