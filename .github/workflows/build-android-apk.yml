@@ -25,6 +25,9 @@ jobs:
           test -d "$GITHUB_WORKSPACE/source/QwenASR-main"
           echo "PROJECT_DIR=$GITHUB_WORKSPACE/source/QwenASR-main" >> "$GITHUB_ENV"
 
+      - name: Isolate Rust crate from repo workspace
+        run: printf '\n[workspace]\n' >> "$PROJECT_DIR/flutter/qwen_asr/rust/Cargo.toml"
+
       - name: Bump AGP to 9.1.1
         run: |
           F="$PROJECT_DIR/flutter/qwen_asr/example/android/settings.gradle.kts"
@@ -144,6 +147,9 @@ jobs:
         working-directory: ${{ github.workspace }}/source/QwenASR-main/flutter/qwen_asr/example
         run: flutter pub get
 
+      - name: Install system math library for codegen
+        run: sudo apt-get update && sudo apt-get install -y libopenblas-dev
+
       - name: Cache flutter_rust_bridge_codegen
         id: frb-cache
         uses: actions/cache@v4
@@ -179,9 +185,6 @@ jobs:
               sed -i '1i import javax.inject.Inject\nimport org.gradle.process.ExecOperations' "$f"
             perl -0pi -e 's/(?:abstract\s+)?class\s+CargoKitBuildTask(\s+extends\s+\w+)?\s*\{/abstract class CargoKitBuildTask$1 {\n    \@Inject\n    abstract ExecOperations getExecOperations()\n/; s/\bproject\.exec\s*\{/getExecOperations().exec {/g; s/(?<![\w.])exec\s*\{/getExecOperations().exec {/g' "$f"
           done
-
-      - name: Isolate Rust crate from repo workspace
-        run: printf '\n[workspace]\n' >> "$PROJECT_DIR/flutter/qwen_asr/rust/Cargo.toml"
 
       - name: Build release APK
         working-directory: ${{ github.workspace }}/source/QwenASR-main/flutter/qwen_asr/example
