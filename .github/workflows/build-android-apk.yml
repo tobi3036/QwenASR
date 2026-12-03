@@ -14,12 +14,13 @@ jobs:
 
       - name: Extract uploaded project ZIP
         run: |
-          ZIP_FILE="$GITHUB_WORKSPACE/QwenASR-v3.zip"
-          if [ ! -f "$ZIP_FILE" ]; then
-            echo "Could not find $ZIP_FILE in the repository root."
+          ZIP_FILE="$(ls -1 "$GITHUB_WORKSPACE"/QwenASR-v*.zip 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$ZIP_FILE" ] || [ ! -f "$ZIP_FILE" ]; then
+            echo "Could not find a QwenASR-v*.zip in the repository root."
             ls -la "$GITHUB_WORKSPACE"
             exit 1
           fi
+          echo "Using $ZIP_FILE"
           mkdir -p "$GITHUB_WORKSPACE/source"
           unzip -q "$ZIP_FILE" -d "$GITHUB_WORKSPACE/source"
           test -d "$GITHUB_WORKSPACE/source/QwenASR-main"
