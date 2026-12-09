@@ -75,6 +75,8 @@ jobs:
               buildTypes {
                   release {
                       signingConfig = signingConfigs.getByName("fixed")
+                      isMinifyEnabled = false
+                      isShrinkResources = false
                   }
               }
           }
@@ -83,6 +85,13 @@ jobs:
               compilerOptions {
                   jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
               }
+          }
+
+          dependencies {
+              implementation("androidx.media3:media3-transformer:1.5.1")
+              implementation("androidx.media3:media3-effect:1.5.1")
+              implementation("androidx.media3:media3-common:1.5.1")
+              implementation("com.tom-roush:pdfbox-android:2.0.27.0")
           }
 
           flutter {
